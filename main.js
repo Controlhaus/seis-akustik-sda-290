@@ -13,7 +13,7 @@ var reconnectTimeout;
 var doNotReconnect;
 var retrying;
 
-var pollCommands = ['gp\n', 'gr\n', 'gl\n', 'gm\n'];
+var pollCommands = ['gp\n', 'gr\n', 'gl\n', 'gm\n', 'gs\n', 'gb\n', 'gi\n', 'gv\n', 'ge\n'];
 var pollCommandIndex = 0;
 var polling = false;
 var sentCommand = '';
@@ -275,6 +275,21 @@ function parseRxBuffer(buffer) {
     case 'gm':
       parseIoFlags(bufferArray);
       break;
+    case 'gs':
+      parseOutputRouting(bufferArray);
+      break;
+    case 'gb':
+      parseBusSettings(bufferArray);
+      break;
+    case 'gi':
+      parseDeviceId(bufferArray);
+      break;
+    case 'gv':
+      parseDeviceComment(bufferArray);
+      break;
+    case 'ge':
+      parseUnknownStatus(bufferArray);
+      break;
     case 'help':
       parseHelp(bufferArray);
       break;
@@ -316,6 +331,66 @@ function parseRouting(bufferArray) {
       log('Route ' + i + ' = ' + bufferArray[i]);
       // bufferArray[i] = bufferArray[i].trim();
       // sendResponse('route,' + i + '=' + bufferArray[i]);
+    }
+    checkPolling();
+  }
+}
+
+function parseOutputRouting(bufferArray) {
+  log('Parsing output routing.')
+  if (bufferArray.length > 1) {
+    for (var i = 1; i < bufferArray.length; i++) {
+      bufferArray[i] = bufferArray[i].trim();
+      if (bufferArray[i].length > 0) {
+        log('Output Route ' + i + ' = ' + bufferArray[i]);
+        sendResponse('outputRoute,' + i + '=' + bufferArray[i]);
+      }
+    }
+    checkPolling();
+  }
+}
+
+function parseBusSettings(bufferArray) {
+  log('Parsing bus settings.')
+  if (bufferArray.length > 1) {
+    for (var i = 1; i < bufferArray.length; i++) {
+      bufferArray[i] = bufferArray[i].trim();
+      if (bufferArray[i].length > 0) {
+        log('Bus Settings ' + i + ' = ' + bufferArray[i]);
+        sendResponse('busSettings,' + i + '=' + bufferArray[i]);
+      }
+    }
+    checkPolling();
+  }
+}
+
+function parseDeviceId(bufferArray) {
+  log('Parsing device ID.')
+  if (bufferArray.length > 1) {
+    log('Device ID = ' + bufferArray[1].trim());
+    sendResponse('deviceId=' + bufferArray[1].trim());
+    checkPolling();
+  }
+}
+
+function parseDeviceComment(bufferArray) {
+  log('Parsing device comment.')
+  if (bufferArray.length > 1) {
+    log('Device Comment = ' + bufferArray[1].trim());
+    sendResponse('deviceComment=' + bufferArray[1].trim());
+    checkPolling();
+  }
+}
+
+function parseUnknownStatus(bufferArray) {
+  log('Parsing unknown status values.')
+  if (bufferArray.length > 1) {
+    for (var i = 1; i < bufferArray.length; i++) {
+      bufferArray[i] = bufferArray[i].trim();
+      if (bufferArray[i].length > 0) {
+        log('Unknown Status ' + i + ' = ' + bufferArray[i]);
+        sendResponse('unknownStatus,' + i + '=' + bufferArray[i]);
+      }
     }
     checkPolling();
   }
